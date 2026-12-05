@@ -8,98 +8,90 @@ package poo.origin;
  *
  * @author User
  */
+
+/** Reglas financieras comunes. No realiza comprobaciones de identidad. */
 public abstract class CuentaBancaria {
-    //Atributos
-    private String numeroCuenta;
-    private String titular;
+    private final String numeroCuenta;
+    private final String titular;
     private double saldo;
     private String estado;
-    //Metodos
+
     public CuentaBancaria(String numeroCuenta, String titular) {
+        if (numeroCuenta == null || numeroCuenta.isBlank()
+                || titular == null || titular.isBlank()) {
+            throw new IllegalArgumentException("Numero y titular son obligatorios.");
+        }
         this.numeroCuenta = numeroCuenta;
         this.titular = titular;
         this.saldo = 0;
         this.estado = "ACTIVA";
     }
 
-    public double consultarSaldo() {
-        return saldo;
+    /** Valida importes de entrada, incluidos NaN e infinito. */
+    public static boolean montoValido(double monto) {
+        return Double.isFinite(monto) && monto > 0;
     }
 
+    public double consultarSaldo() { return saldo; }
+
+    // Se conserva void por compatibilidad con Transaccion.java actual.
     public void depositar(double monto) {
-        if (monto <= 0) {
-            System.out.println("El monto debe ser positivo.");
-            return;
-        }
-        if (!estado.equalsIgnoreCase("ACTIVA")) {
-            System.out.println("La cuenta no está activa.");
+        if (!montoValido(monto) || !estaActiva()
+                || !Double.isFinite(saldo + monto)) {
+            System.out.println("Deposito rechazado: monto o estado invalido.");
             return;
         }
         saldo += monto;
     }
 
+    /** El llamador debe haber realizado previamente la autorizacion. */
     public boolean retirar(double monto, boolean autenticacionFuerte) {
-        if (monto <= 0 || !estado.equalsIgnoreCase("ACTIVA")) {
-            return false;
-        }
+        if (!montoValido(monto) || !estaActiva()) return false;
         double comision = calcularComision(monto, autenticacionFuerte);
         double total = monto + comision;
-        if (!puedeDebitar(total)) {
-            return false;
-        }
+        if (!montoValido(total) || !Double.isFinite(comision)
+                || comision < 0 || !puedeDebitar(total)) return false;
         aplicarDebito(total);
         return true;
     }
 
+    /** No duplica ni realiza la autorizacion; verifica las reglas financieras. */
     public boolean transferir(CuentaBancaria destino, double monto,
-            boolean autenticacionFuerte) {
-        if (destino == null || destino == this || monto <= 0) {
-            return false;
-        }
-        if (!estado.equalsIgnoreCase("ACTIVA")
-                || !destino.getEstado().equalsIgnoreCase("ACTIVA")) {
-            return false;
-        }
+                              boolean autenticacionFuerte) {
+        if (destino == null || destino == this || !montoValido(monto)
+                || !estaActiva() || !destino.estaActiva()) return false;
         double comision = calcularComision(monto, autenticacionFuerte);
         double total = monto + comision;
-        if (!puedeDebitar(total)) {
-            return false;
-        }
+        if (!Double.isFinite(comision) || comision < 0
+                || !montoValido(total) || !puedeDebitar(total)
+                || !Double.isFinite(destino.saldo + monto)) return false;
+        // Ambas comprobaciones ocurren antes de modificar cualquiera de las cuentas.
         aplicarDebito(total);
         destino.aplicarCredito(monto);
         return true;
     }
 
-    public abstract double calcularComision(
-            double monto, boolean autenticacionFuerte);
+    public abstract double calcularComision(double monto, boolean autenticacionFuerte);
+
     boolean puedeDebitar(double monto) {
-        return estado.equalsIgnoreCase("ACTIVA")
-                && monto > 0
-                && saldo >= monto;
-    }
-    
-    void aplicarDebito(double monto) {
-        saldo -= monto;
+        return estaActiva() && montoValido(monto) && saldo >= monto;
     }
 
-    void aplicarCredito(double monto) {
-        saldo += monto;
-    }
+    // Acceso de paquete conservado para no romper el codigo existente.
+    // IMPORTANTE: no es una barrera de autorizacion frente a otras clases del paquete.
+    void aplicarDebito(double monto) { saldo -= monto; }
+    void aplicarCredito(double monto) { saldo += monto; }
 
-    public String getNumeroCuenta() {
-        return numeroCuenta;
-    }
-
-    public String getTitular() {
-        return titular;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
+    public String getNumeroCuenta() { return numeroCuenta; }
+    public String getTitular() { return titular; }
+    public String getEstado() { return estado; }
+    public boolean estaActiva() { return "ACTIVA".equals(estado); }
 
     public void cambiarEstado(String nuevoEstado) {
-        estado = nuevoEstado;
+        if (nuevoEstado == null) return;
+        if (nuevoEstado.equalsIgnoreCase("ACTIVA")) estado = "ACTIVA";
+        else if (nuevoEstado.equalsIgnoreCase("INACTIVA")) estado = "INACTIVA";
+        else System.out.println("Estado de cuenta no permitido.");
     }
 
     public void mostrarInformacion() {
@@ -109,11 +101,8 @@ public abstract class CuentaBancaria {
         System.out.println("Estado: " + estado);
     }
 
-    @Override
-    public String toString() {
-        return "Cuenta " + numeroCuenta
-                + " | Titular: " + titular
+    @Override public String toString() {
+        return "Cuenta " + numeroCuenta + " | Titular: " + titular
                 + " | Saldo: $" + String.format("%.2f", saldo);
     }
 }
-
