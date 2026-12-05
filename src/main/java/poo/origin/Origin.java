@@ -23,6 +23,9 @@ public class Origin {
         billetera.agregarCuenta(corriente);
         billetera.agregarCuenta(inversion);
         billetera.listarCuentas();
+        HistorialTransacciones historial = new HistorialTransacciones();
+
+        GestorTransacciones gestor = new GestorTransacciones(historial);
 
         LectorHuella lectorHuella = new LectorHuella("HUELLA-001");
         LectorReconocimientoFacial lectorFacial = new LectorReconocimientoFacial("FACIAL-001", 90);
@@ -38,13 +41,13 @@ public class Origin {
         System.out.println("\nDEPOSITO INICIAL");
         Transaccion depositoInicial = new Transaccion("TRX-001","DEPOSITO",5000,false,
                 null,ahorros,null,null);
-        depositoInicial.ejecutar();
+        gestor.procesar(depositoInicial);
         depositoInicial.mostrarInformacion();
         
         System.out.println("\nTRANSFERENCIA CON HUELLA");
         Transaccion transferencia = new Transaccion("TRX-002","TRANSFERENCIA",1000,
                 true,ahorros,corriente,lectorHuella,credencialHuella);
-        boolean resultadoTransferencia = transferencia.ejecutar();
+        boolean resultadoTransferencia = gestor.procesar(transferencia);
         if (resultadoTransferencia) {
             System.out.println("Transferencia realizada correctamente.");
         } else {
@@ -55,7 +58,7 @@ public class Origin {
         System.out.println("\nRETIRO CON RECONOCIMIENTO FACIAL");
         Transaccion retiro = new Transaccion("TRX-003","RETIRO",300,true,corriente,
                 null,lectorFacial,credencialFacial);
-        boolean resultadoRetiro = retiro.ejecutar();
+        boolean resultadoRetiro = gestor.procesar(retiro);
         if (resultadoRetiro) {
             System.out.println("Retiro realizado correctamente.");
         } else {
@@ -66,7 +69,7 @@ public class Origin {
         System.out.println("\nDEPOSITO CON TOKEN NFC");
         Transaccion depositoInversion = new Transaccion("TRX-004","DEPOSITO",2000,
                 true,null,inversion,lectorNFC,credencialNFC);
-        boolean resultadoDeposito = depositoInversion.ejecutar();
+        boolean resultadoDeposito = gestor.procesar(depositoInversion);
         if (resultadoDeposito) {
             System.out.println("Deposito realizado correctamente.");
         } else {

@@ -28,7 +28,11 @@ public class Transaccion {
             CuentaBancaria cuentaDestino,LectorAutenticacion lector,
             CredencialAutenticacion credencial) {
         this.idTransaccion = idTransaccion;
-        this.tipo = tipo.toUpperCase();
+        if (tipo == null) {
+               this.tipo = "";
+        } else {
+               this.tipo = tipo.toUpperCase();
+        }
         this.monto = monto;
         this.autenticacionRequerida = autenticacionRequerida;
         this.cuentaOrigen = cuentaOrigen;
@@ -54,8 +58,7 @@ public class Transaccion {
     }
 
     private boolean esAutenticacionFuerte() {
-        return lector != null
-                && lector.getNivelSeguridad() >= 2;
+        return autenticacionRequerida && lector != null && credencial != null&& lector.getNivelSeguridad() >= 2;
     }
 
     public boolean ejecutar() {
@@ -63,7 +66,13 @@ public class Transaccion {
             System.out.println("La transaccion ya fue procesada.");
             return false;
         }
-        if (monto <= 0) {
+        if (!Double.isFinite(monto) || monto <= 0) {
+            estado = "RECHAZADA";
+            return false;
+        }
+
+        if (("RETIRO".equals(tipo) ||"TRANSFERENCIA".equals(tipo)) && !autenticacionRequerida) {
+
             estado = "RECHAZADA";
             return false;
         }
@@ -73,64 +82,71 @@ public class Transaccion {
             return false;
         }
         boolean autenticacionFuerte = esAutenticacionFuerte();
+        
         switch (tipo) {
-            case "DEPOSITO":
-                if (cuentaDestino == null) {
-                    estado = "RECHAZADA";
-                    return false;
-                }
-                if (!cuentaDestino.getEstado().equalsIgnoreCase("ACTIVA")) {
-                    estado = "RECHAZADA";
-                    return false;
-                }
-                cuentaDestino.aplicarCredito(monto);
-                estado = "EXITOSA";
-                return true;
-            case "RETIRO":
+
+              case "DEPOSITO":
+
+                    if (cuentaDestino == null) {
+                         estado = "RECHAZADA";
+                       return false;
+                   }
+
+                    if (!cuentaDestino.getEstado().equalsIgnoreCase("ACTIVA")) {
+                         estado = "RECHAZADA";
+                        return false;
+                    }
+
+                     cuentaDestino.depositar(monto);
+
+                     estado = "EXITOSA";
+                    return true;
+
+
+             case "RETIRO":
+
                 if (cuentaOrigen == null) {
-                    estado = "RECHAZADA";
-                    return false;
+                 estado = "RECHAZADA";
+                     return false;
                 }
-                double comisionRetiro =
-                        cuentaOrigen.calcularComision(
-                                monto, autenticacionFuerte);
-                double totalRetiro = monto + comisionRetiro;
-                if (!cuentaOrigen.puedeDebitar(totalRetiro)) {
-                    estado = "RECHAZADA";
-                    return false;
+
+                 boolean retiroExitoso = cuentaOrigen.retirar(monto, autenticacionFuerte);
+
+                if (retiroExitoso) {
+                   estado = "EXITOSA";
+                 return true;
+                } else {
+                      estado = "RECHAZADA";
+                     return false;
                 }
-                cuentaOrigen.aplicarDebito(totalRetiro);
-                estado = "EXITOSA";
-                return true;
-            case "TRANSFERENCIA":
-                if (cuentaOrigen == null || cuentaDestino == null
-                        || cuentaOrigen == cuentaDestino) {
-                    estado = "RECHAZADA";
-                    return false;
+
+
+             case "TRANSFERENCIA":
+
+                    if (cuentaOrigen == null || cuentaDestino == null) {
+                      estado = "RECHAZADA";
+                      return false;
+                    }
+
+                 boolean transferenciaExitosa = cuentaOrigen.transferir(
+                cuentaDestino, monto, autenticacionFuerte);
+
+                if (transferenciaExitosa) {
+                   estado = "EXITOSA";
+                     return true;
+                } else {
+                   estado = "RECHAZADA";
+                 return false;
                 }
-                if (!cuentaOrigen.getEstado().equalsIgnoreCase("ACTIVA")
-                        || !cuentaDestino.getEstado().equalsIgnoreCase("ACTIVA")) {
-                    estado = "RECHAZADA";
-                    return false;
-                }
-                double comisionTransferencia =
-                        cuentaOrigen.calcularComision(
-                                monto, autenticacionFuerte);
-                double totalTransferencia =
-                        monto + comisionTransferencia;
-                if (!cuentaOrigen.puedeDebitar(totalTransferencia)) {
-                    estado = "RECHAZADA";
-                    return false;
-                }
-                cuentaOrigen.aplicarDebito(totalTransferencia);
-                cuentaDestino.aplicarCredito(monto);
-                estado = "EXITOSA";
-                return true;
+
+
             default:
+
                 System.out.println("Tipo de transaccion desconocido.");
                 estado = "RECHAZADA";
                 return false;
         }
+
     }
 
     public void cancelar() {
@@ -138,6 +154,13 @@ public class Transaccion {
             estado = "CANCELADA";
         }
     }
+    
+    public void rechazar() {
+        if (estado.equals("PENDIENTE")) {
+        estado = "RECHAZADA";
+        }
+    }
+
 
     public String consultarEstado() {
         return estado;
