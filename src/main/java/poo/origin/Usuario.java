@@ -15,19 +15,28 @@ public class Usuario {
     private String correo;
     private Billetera billetera;
     //Metodos
-    public Usuario(String idUsuario, String nombre, String correo,Billetera billetera) {
+    public Usuario(String idUsuario, String nombre, String correo, Billetera billetera) {
+        if (idUsuario == null || idUsuario.isBlank()
+                || nombre == null || nombre.isBlank()
+                || correo == null || correo.isBlank() || billetera == null) {
+            throw new IllegalArgumentException("Datos de usuario invalidos.");
+        }
         this.idUsuario = idUsuario;
         this.nombre = nombre;
         this.correo = correo;
         this.billetera = billetera;
     }
 
-    public Billetera consultarBilletera() {
-        return billetera;
-    }
+    public Billetera consultarBilletera() { return billetera; }
 
     public void actualizarCorreo(String nuevoCorreo) {
-        correo = nuevoCorreo;
+        if (nuevoCorreo != null && !nuevoCorreo.isBlank()) correo = nuevoCorreo;
+    }
+
+    /** Necesario para comprobar titularidad de cuentas antes de autorizar. */
+    public boolean tieneCuenta(CuentaBancaria cuenta) {
+        return "ACTIVA".equals(billetera.getEstado())
+                && billetera.contieneCuenta(cuenta);
     }
 
     public void mostrarInformacion() {
@@ -38,16 +47,8 @@ public class Usuario {
         System.out.println("Billetera: " + billetera.getIdBilletera());
     }
 
-    public String getIdUsuario() {
-        return idUsuario;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public String getCorreo() {
-        return correo;
-    }
+    public String getIdUsuario() { return idUsuario; }
+    public String getNombre() { return nombre; }
+    public String getCorreo() { return correo; }
 }
 
