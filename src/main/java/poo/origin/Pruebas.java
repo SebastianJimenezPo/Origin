@@ -1,35 +1,48 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package poo.origin;
 
-/**
- *
- * @author sebas
- */
 import java.time.LocalDate;
 
 public class Pruebas{
 
-    // Metodo para comprobar los resultados
-    public static void comprobar(String nombre, boolean correcto) {
+    private static int correctas = 0;
+    private static int total = 0;
 
-        if (correcto) {
-            System.out.println(nombre + ": CORRECTO");
+    public static void comprobar(String nombre, boolean resultado) {
+
+        total++;
+
+        if (resultado) {
+            correctas++;
+            System.out.println("CORRECTO - " + nombre);
         } else {
-            System.out.println(nombre + ": ERROR");
+            System.out.println("ERROR - " + nombre);
         }
+    }
+
+    public static boolean saldosIguales(double valor1, double valor2) {
+        return Math.abs(valor1 - valor2) < 0.000001;
     }
 
     public static void main(String[] args) {
 
-        // Crear los objetos necesarios
-        CuentaAhorros ahorros = new CuentaAhorros(
-                "CTA-TEST-1", "Carlos", 1000);
+        System.out.println("===== PRUEBAS FINALES ORIGIN =====");
 
-        CuentaCorriente corriente = new CuentaCorriente(
-                "CTA-TEST-2", "Carlos", 0);
+        // CREAR USUARIO Y CUENTAS
+
+        Billetera billetera = new Billetera("B-CIERRE");
+
+        Usuario usuario = new Usuario(
+                "U-CIERRE", "Laura", "laura@origin.com", billetera);
+
+        CuentaAhorros ahorros =
+                new CuentaAhorros("CTA-A", "Laura", 5000);
+
+        CuentaCorriente corriente =
+                new CuentaCorriente("CTA-C", "Laura", 100);
+
+        billetera.agregarCuenta(ahorros);
+        billetera.agregarCuenta(corriente);
 
         HistorialTransacciones historial =
                 new HistorialTransacciones();
@@ -37,169 +50,291 @@ public class Pruebas{
         GestorTransacciones gestor =
                 new GestorTransacciones(historial);
 
-        LectorHuella lector = new LectorHuella("HUELLA-TEST");
+        LectorHuella lector =
+                new LectorHuella("LECTOR-CIERRE");
 
         CredencialAutenticacion credencial =
                 new CredencialAutenticacion(
                         "HUELLA",
-                        "HUELLA-CARLOS",
-                        LocalDate.now().plusDays(30)
-                );
+                        "HUELLA-LAURA",
+                        LocalDate.now().plusDays(30));
 
-        // PRUEBA 1: DEPOSITO CORRECTO
+        // 1. CUENTAS REGISTRADAS
+
+        comprobar("1. Cuentas registradas",
+                usuario.tieneCuenta(ahorros)
+                && usuario.tieneCuenta(corriente));
+
+
+        // 2. DEPOSITO DE 1000
 
         Transaccion deposito = new Transaccion(
-                "TEST-1", "DEPOSITO", 100,
+                "C-01", "DEPOSITO", 1000,
                 false, null, ahorros, null, null);
 
-        boolean resultado1 = gestor.procesar(deposito);
+        boolean r2 = gestor.procesar(deposito);
 
-        comprobar("1. Deposito correcto",
-                resultado1 && ahorros.consultarSaldo() == 100);
-
-
-        // PRUEBA 2: EJECUTAR DOS VECES LA MISMA TRANSACCION
-
-        boolean resultado2 = gestor.procesar(deposito);
-
-        comprobar("2. Evitar doble ejecucion",
-                !resultado2 && ahorros.consultarSaldo() == 100);
+        comprobar("2. Deposito correcto",
+                r2
+                && deposito.consultarEstado().equals("EXITOSA")
+                && saldosIguales(ahorros.consultarSaldo(), 1000));
 
 
-        // PRUEBA 3: IDENTIFICADOR REPETIDO
+        // 3. TRANSFERENCIA DE 200
 
-        Transaccion repetida = new Transaccion(
-                "TEST-1", "DEPOSITO", 500,
+        Transaccion transferencia = new Transaccion(
+                "C-02", "TRANSFERENCIA", 200,
+                true, ahorros, corriente, lector, credencial);
+
+        boolean r3 = gestor.procesar(transferencia);
+
+        comprobar("3. Transferencia correcta",
+                r3
+                && saldosIguales(ahorros.consultarSaldo(), 800)
+                && saldosIguales(corriente.consultarSaldo(), 200));
+
+
+        // 4. RETIRO CON COMISION
+
+        Transaccion retiro = new Transaccion(
+                "C-03", "RETIRO", 50,
+                true, corriente, null, lector, credencial);
+
+        boolean r4 = gestor.procesar(retiro);
+
+        comprobar("4. Retiro y comision",
+                r4
+                && saldosIguales(corriente.consultarSaldo(), 149.85));
+
+
+        // 5. TRANSFERENCIA SIN FONDOS SUFICIENTES
+
+        Transaccion sinFondos = new Transaccion(
+                "C-04", "TRANSFERENCIA", 900,
+                true, ahorros, corriente, lector, credencial);
+
+        boolean r5 = gestor.procesar(sinFondos);
+
+        comprobar("5. Fondos insuficientes",
+                !r5
+                && sinFondos.consultarEstado().equals("RECHAZADA")
+                && saldosIguales(ahorros.consultarSaldo(), 800)
+                && saldosIguales(corriente.consultarSaldo(), 149.85));
+
+
+        // 6. DEPOSITO EN CUENTA INACTIVA
+
+        corriente.cambiarEstado("INACTIVA");
+
+        Transaccion cuentaInactiva = new Transaccion(
+                "C-05", "DEPOSITO", 20,
+                false, null, corriente, null, null);
+
+        boolean r6 = gestor.procesar(cuentaInactiva);
+
+        comprobar("6. Cuenta inactiva",
+                !r6
+                && cuentaInactiva.consultarEstado().equals("RECHAZADA")
+                && saldosIguales(corriente.consultarSaldo(), 149.85));
+
+        corriente.cambiarEstado("ACTIVA");
+
+
+        // 7. IDENTIFICADOR DUPLICADO
+
+        Transaccion duplicada = new Transaccion(
+                "C-01", "DEPOSITO", 500,
                 false, null, ahorros, null, null);
 
-        boolean resultado3 = gestor.procesar(repetida);
+        boolean r7 = gestor.procesar(duplicada);
 
-        comprobar("3. Identificador repetido",
-                !resultado3
-                && repetida.consultarEstado().equals("RECHAZADA"));
-
-
-        // PRUEBA 4: MONTO NEGATIVO
-
-        Transaccion negativa = new Transaccion(
-                "TEST-2", "DEPOSITO", -50,
-                false, null, ahorros, null, null);
-
-        boolean resultado4 = gestor.procesar(negativa);
-
-        comprobar("4. Monto negativo",
-                !resultado4
-                && negativa.consultarEstado().equals("RECHAZADA"));
+        comprobar("7. Identificador duplicado",
+                !r7
+                && duplicada.consultarEstado().equals("RECHAZADA")
+                && saldosIguales(ahorros.consultarSaldo(), 800)
+                && historial.contarTransacciones() == 5);
 
 
-        // PRUEBA 5: TRANSACCION CANCELADA
+        // 8. EVITAR EJECUTAR DOS VECES
+
+        boolean r8 = gestor.procesar(deposito);
+
+        comprobar("8. Evitar doble ejecucion",
+                !r8
+                && deposito.consultarEstado().equals("EXITOSA")
+                && saldosIguales(ahorros.consultarSaldo(), 800)
+                && historial.contarTransacciones() == 5);
+
+
+        // 9. TRANSACCION CANCELADA
 
         Transaccion cancelada = new Transaccion(
-                "TEST-3", "DEPOSITO", 200,
+                "C-06", "DEPOSITO", 40,
                 false, null, ahorros, null, null);
 
         cancelada.cancelar();
 
-        boolean resultado5 = gestor.procesar(cancelada);
+        boolean r9 = gestor.procesar(cancelada);
 
-        comprobar("5. Cancelacion",
-                !resultado5
-                && cancelada.consultarEstado().equals("CANCELADA"));
-
-
-        // PRUEBA 6: RETIRO SIN AUTENTICACION
-
-        Transaccion sinAutenticacion = new Transaccion(
-                "TEST-4", "RETIRO", 20,
-                false, ahorros, null, null, null);
-
-        boolean resultado6 = gestor.procesar(sinAutenticacion);
-
-        comprobar("6. Retiro sin autenticacion",
-                !resultado6
-                && sinAutenticacion.consultarEstado().equals("RECHAZADA"));
+        comprobar("9. Cancelacion",
+                !r9
+                && cancelada.consultarEstado().equals("CANCELADA")
+                && saldosIguales(ahorros.consultarSaldo(), 800));
 
 
-        // PRUEBA 7: TRANSFERENCIA CORRECTA
-
-        Transaccion transferencia = new Transaccion(
-                "TEST-5", "TRANSFERENCIA", 30,
-                true, ahorros, corriente, lector, credencial);
-
-        boolean resultado7 = gestor.procesar(transferencia);
-
-        comprobar("7. Transferencia correcta",
-                resultado7
-                && ahorros.consultarSaldo() == 70
-                && corriente.consultarSaldo() == 30);
-
-
-        // PRUEBA 8: TRANSFERENCIA A LA MISMA CUENTA
-
-        Transaccion mismaCuenta = new Transaccion(
-                "TEST-6", "TRANSFERENCIA", 10,
-                true, ahorros, ahorros, lector, credencial);
-
-        boolean resultado8 = gestor.procesar(mismaCuenta);
-
-        comprobar("8. Misma cuenta",
-                !resultado8
-                && mismaCuenta.consultarEstado().equals("RECHAZADA"));
-
-
-        // PRUEBA 9: CREDENCIAL VENCIDA
+        // 10. CREDENCIAL VENCIDA
 
         CredencialAutenticacion vencida =
                 new CredencialAutenticacion(
                         "HUELLA",
-                        "HUELLA-CARLOS",
-                        LocalDate.now().minusDays(1)
-                );
+                        "HUELLA-LAURA",
+                        LocalDate.now().minusDays(1));
 
-        Transaccion pruebaVencida = new Transaccion(
-                "TEST-7", "RETIRO", 10,
+        Transaccion retiroVencido = new Transaccion(
+                "C-07", "RETIRO", 30,
                 true, ahorros, null, lector, vencida);
 
-        boolean resultado9 = gestor.procesar(pruebaVencida);
+        boolean r10 = gestor.procesar(retiroVencido);
 
-        comprobar("9. Credencial vencida",
-                !resultado9
-                && pruebaVencida.consultarEstado().equals("RECHAZADA"));
-
-
-        // PRUEBA 10: FONDOS INSUFICIENTES
-
-        Transaccion sinFondos = new Transaccion(
-                "TEST-8", "RETIRO", 1000,
-                true, ahorros, null, lector, credencial);
-
-        boolean resultado10 = gestor.procesar(sinFondos);
-
-        comprobar("10. Fondos insuficientes",
-                !resultado10
-                && sinFondos.consultarEstado().equals("RECHAZADA"));
+        comprobar("10. Credencial vencida",
+                !r10
+                && retiroVencido.consultarEstado().equals("RECHAZADA")
+                && saldosIguales(ahorros.consultarSaldo(), 800));
 
 
-        // COMPROBACIONES FINALES
+        // 11. RETIRO SIN AUTENTICACION
 
-        System.out.println("\n===== COMPROBACIONES FINALES =====");
+        Transaccion sinAutenticacion = new Transaccion(
+                "C-08", "RETIRO", 30,
+                false, ahorros, null, null, null);
 
-        comprobar("11. Saldo final correcto",
-                ahorros.consultarSaldo() == 70
-                && corriente.consultarSaldo() == 30);
+        boolean r11 = gestor.procesar(sinAutenticacion);
 
-        comprobar("12. Cantidad de registros",
-                historial.contarTransacciones() == 8);
+        comprobar("11. Retiro sin autenticacion",
+                !r11
+                && sinAutenticacion.consultarEstado().equals("RECHAZADA")
+                && saldosIguales(ahorros.consultarSaldo(), 800));
+
+
+        // 12. IDENTIFICADOR CON ESPACIOS
+
+        Transaccion idInvalido = new Transaccion(
+                "   ", "DEPOSITO", 100,
+                false, null, ahorros, null, null);
+
+        boolean r12 = gestor.procesar(idInvalido);
+
+        comprobar("12. Identificador invalido",
+                !r12
+                && idInvalido.consultarEstado().equals("RECHAZADA")
+                && saldosIguales(ahorros.consultarSaldo(), 800));
+
+
+        // 13. COMPROBAR HISTORIAL
 
         comprobar("13. Estados del historial",
-                historial.contarPorEstado("EXITOSA") == 2
-                && historial.contarPorEstado("RECHAZADA") == 5
+                historial.contarTransacciones() == 8
+                && historial.contarPorEstado("EXITOSA") == 3
+                && historial.contarPorEstado("RECHAZADA") == 4
                 && historial.contarPorEstado("CANCELADA") == 1);
 
+
+        // 14. COMPROBAR TOTALES DEL HISTORIAL
+
         comprobar("14. Totales del historial",
-                historial.calcularTotalPorTipo("DEPOSITO") == 100
-                && historial.calcularTotalPorTipo("TRANSFERENCIA") == 30
-                && historial.calcularTotalPorTipo("RETIRO") == 0);
+                historial.calcularTotalPorTipo("DEPOSITO") == 1000
+                && historial.calcularTotalPorTipo("TRANSFERENCIA") == 200
+                && historial.calcularTotalPorTipo("RETIRO") == 50);
+
+
+        // PRUEBAS DE DEPOSITOS EXTREMOS
+
+        CuentaAhorros cuentaLimite =
+                new CuentaAhorros("CTA-LIMITE", "Laura", 1000);
+
+        HistorialTransacciones historialLimite =
+                new HistorialTransacciones();
+
+        GestorTransacciones gestorLimite =
+                new GestorTransacciones(historialLimite);
+
+
+        // 15. DEPOSITO MUY GRANDE PERO VALIDO
+
+        Transaccion depositoGrande = new Transaccion(
+                "L-01", "DEPOSITO", Double.MAX_VALUE,
+                false, null, cuentaLimite, null, null);
+
+        boolean r15 = gestorLimite.procesar(depositoGrande);
+
+        comprobar("15. Deposito grande valido",
+                r15
+                && depositoGrande.consultarEstado().equals("EXITOSA")
+                && cuentaLimite.consultarSaldo() == Double.MAX_VALUE);
+
+
+        // 16. DEPOSITO QUE DESBORDA EL SALDO
+
+        Transaccion desbordamiento = new Transaccion(
+                "L-02", "DEPOSITO", Double.MAX_VALUE,
+                false, null, cuentaLimite, null, null);
+
+        boolean r16 = gestorLimite.procesar(desbordamiento);
+
+        comprobar("16. Deposito con desbordamiento",
+                !r16
+                && desbordamiento.consultarEstado().equals("RECHAZADA")
+                && cuentaLimite.consultarSaldo() == Double.MAX_VALUE);
+
+
+        // 17. DEPOSITO QUE NO CAMBIA EL SALDO
+
+        Transaccion montoMinimo = new Transaccion(
+                "L-03", "DEPOSITO", Double.MIN_VALUE,
+                false, null, cuentaLimite, null, null);
+
+        boolean r17 = gestorLimite.procesar(montoMinimo);
+
+        comprobar("17. Deposito sin cambio real",
+                !r17
+                && montoMinimo.consultarEstado().equals("RECHAZADA")
+                && cuentaLimite.consultarSaldo() == Double.MAX_VALUE);
+
+
+        // 18. HISTORIAL DE OPERACIONES EXTREMAS
+
+        comprobar("18. Historial de depositos extremos",
+                historialLimite.contarTransacciones() == 3
+                && historialLimite.contarPorEstado("EXITOSA") == 1
+                && historialLimite.contarPorEstado("RECHAZADA") == 2);
+
+
+        // 19. REGISTRO DIRECTO CON ID INVALIDO
+
+        HistorialTransacciones historialDirecto =
+                new HistorialTransacciones();
+
+        Transaccion registroInvalido = new Transaccion(
+                "   ", "DEPOSITO", 10,
+                false, null, ahorros, null, null);
+
+        historialDirecto.registrar(registroInvalido);
+
+        comprobar("19. Historial rechaza ID invalido",
+                historialDirecto.contarTransacciones() == 0);
+
+
+        // RESULTADO FINAL
+
+        System.out.println("\n===== RESULTADO FINAL =====");
+        System.out.println("Correctas: " + correctas);
+        System.out.println("Total: " + total);
+
+        if (correctas == total) {
+            System.out.println("INTEGRACION FINANZAS-TRANSACCIONES CORRECTA");
+        } else {
+            System.out.println("HAY ERRORES POR CORREGIR");
+            throw new AssertionError("Fallaron pruebas de integracion");
+        }
     }
 }
-

@@ -85,23 +85,35 @@ public class Transaccion {
         
         switch (tipo) {
 
-              case "DEPOSITO":
+              
+        case "DEPOSITO":
 
-                    if (cuentaDestino == null) {
-                         estado = "RECHAZADA";
-                       return false;
-                   }
+              if (cuentaDestino == null) {
+                      estado = "RECHAZADA";
+                 return false;
+               }
 
-                    if (!cuentaDestino.getEstado().equalsIgnoreCase("ACTIVA")) {
-                         estado = "RECHAZADA";
-                        return false;
-                    }
+              if (!cuentaDestino.estaActiva()) {
+                     estado = "RECHAZADA";
+                 return false;
+                }
 
-                     cuentaDestino.depositar(monto);
+         double saldoAnterior = cuentaDestino.consultarSaldo();
 
-                     estado = "EXITOSA";
-                    return true;
+                 if (!Double.isFinite(saldoAnterior + monto)) {
+                      estado = "RECHAZADA";
+                     return false;
+                 }       
 
+             cuentaDestino.depositar(monto);
+
+             if (cuentaDestino.consultarSaldo() > saldoAnterior) {
+                       estado = "EXITOSA";
+                 return true;
+            } else {
+                     estado = "RECHAZADA";
+                 return false;
+            }
 
              case "RETIRO":
 
@@ -190,5 +202,14 @@ public class Transaccion {
         System.out.println("Fecha: " + fecha);
         System.out.println("Estado: " + estado);
     }
+    
+public CuentaBancaria getCuentaOrigen() {
+    return cuentaOrigen;
+}
+
+public CuentaBancaria getCuentaDestino() {
+    return cuentaDestino;
+}
+
 }
 

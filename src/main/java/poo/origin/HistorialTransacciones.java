@@ -27,7 +27,7 @@ public class HistorialTransacciones {
         return;
         }
         String id = transaccion.getIdTransaccion();
-        if (id == null || id.isEmpty()) {
+        if (id == null || id.trim().isEmpty()) {
         System.out.println("El identificador no es valido.");
         return;
         }
@@ -210,6 +210,27 @@ public double calcularTotalPorTipo(String tipo) {
 
     return total;
 }
+
+public ArrayList<Transaccion> buscarPorCuenta(CuentaBancaria cuenta) {
+
+    ArrayList<Transaccion> resultados = new ArrayList<>();
+
+    if (cuenta == null) {
+        return resultados;
+    }
+
+    for (Transaccion transaccion : transacciones) {
+
+        if (transaccion.getCuentaOrigen() == cuenta
+                || transaccion.getCuentaDestino() == cuenta) {
+
+            resultados.add(transaccion);
+        }
+    }
+
+    return resultados;
+}
+
 
     
         

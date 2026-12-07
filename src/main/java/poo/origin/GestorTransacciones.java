@@ -28,7 +28,7 @@ public class GestorTransacciones {
             return false;
         }
         String id = transaccion.getIdTransaccion();
-        if (id == null || id.isEmpty()) {
+        if (id == null || id.trim().isEmpty()) {
             System.out.println("El identificador no es valido.");
             transaccion.rechazar();
             return false;
