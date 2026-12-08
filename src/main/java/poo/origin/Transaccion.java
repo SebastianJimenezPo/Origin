@@ -5,6 +5,7 @@
 package poo.origin;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  *
@@ -22,6 +23,10 @@ public class Transaccion {
     private CuentaBancaria cuentaDestino;
     private LectorAutenticacion lector;
     private CredencialAutenticacion credencial;
+    private Usuario usuario;
+    private GestorAutenticacion gestorAutenticacion;
+    private List<VerificacionAutenticacion> verificaciones;
+    private ResultadoAutenticacion resultadoAutenticacion;
     //Metodos
     public Transaccion(String idTransaccion, String tipo, double monto,
             boolean autenticacionRequerida,CuentaBancaria cuentaOrigen,
@@ -43,22 +48,42 @@ public class Transaccion {
         this.estado = "PENDIENTE";
     }
 
+    /** Constructor recomendado: aplica automaticamente la politica de riesgo y MFA. */
+    public Transaccion(String idTransaccion, String tipo, double monto,
+            Usuario usuario, CuentaBancaria cuentaOrigen, CuentaBancaria cuentaDestino,
+            GestorAutenticacion gestorAutenticacion,
+            List<VerificacionAutenticacion> verificaciones) {
+        this(idTransaccion, tipo, monto, true, cuentaOrigen, cuentaDestino, null, null);
+        this.usuario = usuario;
+        this.gestorAutenticacion = gestorAutenticacion;
+        this.verificaciones = verificaciones;
+    }
+
     public boolean requiereAutenticacion() {
         return autenticacionRequerida;
     }
 
     private boolean autenticar() {
-        if (!autenticacionRequerida) {
-            return true;
+        if (gestorAutenticacion != null) {
+            resultadoAutenticacion = gestorAutenticacion.autenticar(
+                    usuario, tipo, monto, verificaciones);
+            System.out.println(resultadoAutenticacion);
+            return resultadoAutenticacion.isAutorizada();
         }
-        if (lector == null || credencial == null) {
-            return false;
-        }
+        if (!autenticacionRequerida) return true;
+        if (lector == null || credencial == null) return false;
         return lector.validarIdentidad(credencial);
     }
 
     private boolean esAutenticacionFuerte() {
-        return autenticacionRequerida && lector != null && credencial != null&& lector.getNivelSeguridad() >= 2;
+        if (resultadoAutenticacion != null)
+            return resultadoAutenticacion.isAutenticacionFuerte();
+        return autenticacionRequerida && lector != null && credencial != null
+                && lector.getNivelSeguridad() >= 2;
+    }
+
+    public ResultadoAutenticacion getResultadoAutenticacion() {
+        return resultadoAutenticacion;
     }
 
     public boolean ejecutar() {
