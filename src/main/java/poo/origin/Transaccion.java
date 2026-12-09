@@ -91,6 +91,10 @@ public class Transaccion {
             System.out.println("La transaccion ya fue procesada.");
             return false;
         }
+        if (!Double.isFinite(monto) || monto <= 0) {
+        estado = "RECHAZADA";
+        return false;
+       }
         
         if (usuario == null || gestorAutenticacion == null) {
                 System.out.println("La transaccion requiere el nuevo sistema de seguridad.");
