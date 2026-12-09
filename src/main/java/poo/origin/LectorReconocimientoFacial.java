@@ -1,37 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package poo.origin;
 
-/**
- *
- * @author User
- */
 public class LectorReconocimientoFacial extends LectorAutenticacion {
-    //Atributos
     private double toleranciaCoincidencia;
-    //Metodos
-    public LectorReconocimientoFacial(String idDispositivo,
-            double toleranciaCoincidencia) {
+    public LectorReconocimientoFacial(String idDispositivo, double toleranciaCoincidencia) {
         super(idDispositivo, 3);
+        if (!Double.isFinite(toleranciaCoincidencia)
+                || toleranciaCoincidencia < 0 || toleranciaCoincidencia > 100)
+            throw new IllegalArgumentException("Tolerancia facial invalida.");
         this.toleranciaCoincidencia = toleranciaCoincidencia;
     }
-
-    @Override
-    public boolean validarIdentidad(CredencialAutenticacion credencial) {
-        if (credencial == null) {
-            return false;
-        }
-        return verificarEstado()
-                && credencial.estaVigente()
-                && credencial.getTipo().equalsIgnoreCase("FACIAL")
-                && credencial.getNivelCoincidencia()
-                >= toleranciaCoincidencia;
+    @Override public String getTipoFactor() { return "FACIAL"; }
+    @Override public boolean validarIdentidad(CredencialAutenticacion credencial, String idUsuario) {
+        return super.validarIdentidad(credencial, idUsuario)
+                && credencial.getNivelCoincidencia() >= toleranciaCoincidencia;
     }
-
-    public double getToleranciaCoincidencia() {
-        return toleranciaCoincidencia;
-    }
+    public double getToleranciaCoincidencia() { return toleranciaCoincidencia; }
 }
-
