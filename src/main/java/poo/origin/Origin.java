@@ -17,6 +17,11 @@ public class Origin {
         billetera.agregarCuenta(ahorros);
         billetera.agregarCuenta(corriente);
         billetera.agregarCuenta(inversion);
+        
+        // Saldos iniciales para la demostracion
+        ahorros.depositar(300000);
+        corriente.depositar(100000);
+
 
         HistorialTransacciones historial = new HistorialTransacciones();
         GestorTransacciones gestor = new GestorTransacciones(historial);
@@ -69,5 +74,25 @@ public class Origin {
         inversion.mostrarInformacion();
         System.out.println("\nRESUMEN DE LA BILLETERA");
         billetera.listarCuentas();
+        
+        // Verificacion final de la demostracion
+
+        boolean operacionesCorrectas =
+                deposito.consultarEstado().equals("EXITOSA")
+                && transferencia.consultarEstado().equals("EXITOSA")
+                && retiro.consultarEstado().equals("EXITOSA");
+
+        boolean saldosCorrectos =
+                Math.abs(ahorros.consultarSaldo() - 230000) < 0.000001
+                && Math.abs(corriente.consultarSaldo() - 14520) < 0.000001
+                && inversion.consultarSaldo() == 0;
+
+        if (operacionesCorrectas && saldosCorrectos) {
+            System.out.println("INTEGRACION GENERAL CORRECTA");
+        } else {
+            System.out.println("ERROR EN LA INTEGRACION GENERAL");
+            throw new AssertionError("Fallaron operaciones o saldos");
+        }
+
     }
 }

@@ -91,10 +91,32 @@ public class Transaccion {
             System.out.println("La transaccion ya fue procesada.");
             return false;
         }
-        if (!Double.isFinite(monto) || monto <= 0) {
-            estado = "RECHAZADA";
+        
+        if (usuario == null || gestorAutenticacion == null) {
+                System.out.println("La transaccion requiere el nuevo sistema de seguridad.");
+                estado = "RECHAZADA";
             return false;
         }
+        
+        if (tipo.equals("DEPOSITO")) {
+
+        if (!usuario.tieneCuenta(cuentaDestino)) {
+        System.out.println("La cuenta de deposito no pertenece al usuario.");
+        estado = "RECHAZADA";
+        return false;
+    }
+
+        } else if (tipo.equals("RETIRO")
+            || tipo.equals("TRANSFERENCIA")) {
+
+            if (!usuario.tieneCuenta(cuentaOrigen)) {
+            System.out.println("El usuario no puede operar esta cuenta.");
+            estado = "RECHAZADA";
+        return false;
+        }
+    }
+
+
 
         if (("RETIRO".equals(tipo) ||"TRANSFERENCIA".equals(tipo)) && !autenticacionRequerida) {
 
