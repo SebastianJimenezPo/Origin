@@ -8,6 +8,6 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
-        <exec.mainClass>poo.origin.Origin</exec.mainClass>
+        <exec.mainClass>poo.origin.gui.VentanaPrincipal</exec.mainClass>
     </properties>
 </project>

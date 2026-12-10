@@ -38,10 +38,11 @@ public class VentanaPrincipal extends JFrame {
         setContentPane(new PantallaInicio(
                 sistema,
                 this::mostrarOperaciones,
+                this::mostrarOperaciones,
                 this::mostrarHistorial,
                 this::mostrarSeguridad,
                 this::mostrarPerfil
-        ));
+    ));
 
         actualizarVentana();
     }
@@ -51,17 +52,32 @@ public class VentanaPrincipal extends JFrame {
 
     private void mostrarOperaciones() {
 
+        mostrarOperaciones(null);
+    }
+
+
+    // ===== ABRIR OPERACION ESPECIFICA =====
+
+    private void mostrarOperaciones(String tipo) {
+
         if (!sistema.haySesionActiva()) {
             return;
         }
 
-        setContentPane(new PantallaOperaciones(
-                sistema,
-                this::mostrarInicio,
-                this::mostrarHistorial,
-                this::mostrarSeguridad,
-                this::mostrarPerfil
-        ));
+        PantallaOperaciones pantalla =
+                new PantallaOperaciones(
+                        sistema,
+                        this::mostrarInicio,
+                        this::mostrarHistorial,
+                        this::mostrarSeguridad,
+                        this::mostrarPerfil
+                );
+
+        setContentPane(pantalla);
+
+        if (tipo != null) {
+            pantalla.mostrarOperacion(tipo);
+        }
 
         actualizarVentana();
     }

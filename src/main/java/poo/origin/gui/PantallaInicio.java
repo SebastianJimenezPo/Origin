@@ -14,7 +14,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.*;
-
+import java.util.function.Consumer;
 import poo.origin.SistemaOrigin;
 import poo.origin.CuentaBancaria;
 import poo.origin.CuentaAhorros;
@@ -44,6 +44,7 @@ public class PantallaInicio extends JPanel {
     public PantallaInicio(
             SistemaOrigin sistema,
             Runnable abrirOperaciones,
+            Consumer<String> abrirOperacionDirecta,
             Runnable abrirHistorial,
             Runnable abrirSeguridad,
             Runnable abrirPerfil) {
@@ -96,19 +97,19 @@ public class PantallaInicio extends JPanel {
         agregarBoton(
                 fondo, "Depositar",
                 15, 202, 104, 64,
-                abrirOperaciones
+                () -> abrirOperacionDirecta.accept("DEPOSITO")
         );
 
         agregarBoton(
                 fondo, "Retirar",
                 124, 202, 104, 64,
-                abrirOperaciones
+                () -> abrirOperacionDirecta.accept("RETIRO")
         );
 
         agregarBoton(
                 fondo, "Transferir",
                 234, 202, 104, 64,
-                abrirOperaciones
+                () -> abrirOperacionDirecta.accept("TRANSFERENCIA")
         );
 
 

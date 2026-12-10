@@ -165,7 +165,7 @@ public class PantallaOperaciones extends JPanel {
 
     // ===== ABRIR OPERACIÓN =====
 
-    private void mostrarOperacion(String tipo) {
+    public void mostrarOperacion(String tipo) {
 
         String imagenOperacion;
 
