@@ -133,7 +133,7 @@ public class GestorLogin {
 
     private boolean contrasenaValida(String contrasena) {
         return contrasena != null
-                && contrasena.length() >= 8
+                
                 && !contrasena.isBlank();
     }
 

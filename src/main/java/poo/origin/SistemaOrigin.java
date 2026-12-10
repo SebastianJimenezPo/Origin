@@ -48,7 +48,7 @@ public class SistemaOrigin {
         Usuario usuario = new Usuario(
                 "USR-001",
                 "Carlos Rodriguez",
-                "carlos@origin.com",
+                "1",
                 billetera
         );
 
@@ -73,7 +73,7 @@ public class SistemaOrigin {
         corriente.depositar(300000);
         inversion.depositar(100000);
 
-        registrarUsuarioDemo(usuario, "Origin123");
+        registrarUsuarioDemo(usuario, "1");
 
         // Segundo usuario para comprobar aislamiento.
         Billetera billeteraLaura = new Billetera("BILL-002");
