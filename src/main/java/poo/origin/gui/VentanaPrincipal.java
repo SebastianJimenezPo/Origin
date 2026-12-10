@@ -52,10 +52,16 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void mostrarPerfil() {
-        if (!sistema.haySesionActiva()) return;
+        if (!sistema.haySesionActiva()) {
+            return;
+        }
         setContentPane(new PantallaPerfil(
-                this::mostrarInicio, this::mostrarOperaciones,
-                this::mostrarHistorial, this::mostrarSeguridad));
+                sistema,
+                this::mostrarInicio,
+                this::mostrarOperaciones,
+                this::mostrarHistorial,
+                this::mostrarSeguridad
+        ));
         actualizarVentana();
     }
 
