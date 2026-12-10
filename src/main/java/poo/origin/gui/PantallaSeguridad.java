@@ -1,111 +1,171 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package poo.origin.gui;
 
-/**
- *
- * @author sebas
- */
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Image;
 import java.net.URL;
-import javax.swing.*;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 
+/** Pantalla de metodos y niveles de proteccion de Origin. */
 public class PantallaSeguridad extends JPanel {
 
-    public PantallaSeguridad(Runnable abrirInicio,
-                        Runnable abrirOperaciones,
-                        Runnable abrirHistorial,
-                        Runnable abrirPerfil) {
+    private final Runnable cerrarSesion;
+
+    /**
+     * Constructor compatible con la navegacion existente.
+     * El integrador debe usar el constructor de cinco parametros
+     * para conectar el cierre de sesion real.
+     */
+    public PantallaSeguridad(
+            Runnable abrirInicio,
+            Runnable abrirOperaciones,
+            Runnable abrirHistorial,
+            Runnable abrirPerfil) {
+
+        this(abrirInicio, abrirOperaciones, abrirHistorial,
+                abrirPerfil, null);
+    }
+
+    public PantallaSeguridad(
+            Runnable abrirInicio,
+            Runnable abrirOperaciones,
+            Runnable abrirHistorial,
+            Runnable abrirPerfil,
+            Runnable cerrarSesion) {
+
+        this.cerrarSesion = cerrarSesion;
 
         setPreferredSize(new Dimension(353, 615));
         setLayout(new BorderLayout());
 
-        // IMAGEN DE FONDO
-        URL ruta = getClass().getResource(
-                "/imagenes/seguridad.png"
-        );
-
+        URL ruta = getClass().getResource("/imagenes/seguridad.png");
         if (ruta == null) {
             throw new IllegalStateException(
-                    "No se encontró seguridad.png"
+                    "No se encontro seguridad.png"
             );
         }
 
-        Image imagen = new ImageIcon(ruta)
-                .getImage()
-                .getScaledInstance(
-                        353, 615, Image.SCALE_SMOOTH
-                );
+        Image imagen = new ImageIcon(ruta).getImage()
+                .getScaledInstance(353, 615, Image.SCALE_SMOOTH);
 
         JLabel fondo = new JLabel(new ImageIcon(imagen));
         fondo.setLayout(null);
         add(fondo, BorderLayout.CENTER);
 
-        // BOTÓN INICIO
-        JButton botonInicio = new JButton();
+        // Metodos de verificacion: zonas transparentes sobre las filas.
+        agregarBotonInvisible(fondo, 25, 207, 303, 38,
+                () -> mostrarResultado("HUELLA",
+                        DialogoHuella.mostrar(this)));
 
-        botonInicio.setBounds(13, 549, 62, 55);
+        agregarBotonInvisible(fondo, 25, 246, 303, 38,
+                () -> mostrarResultado("NFC",
+                        DialogoNFC.mostrar(this)));
 
-        botonInicio.setOpaque(false);
-        botonInicio.setContentAreaFilled(false);
-        botonInicio.setBorderPainted(false);
-        botonInicio.setFocusPainted(false);
+        agregarBotonInvisible(fondo, 25, 285, 303, 38,
+                () -> mostrarResultado("FACIAL",
+                        DialogoReconocimientoFacial.mostrar(this)));
 
-        botonInicio.addActionListener(
-                e -> abrirInicio.run()
+        // Niveles de proteccion informativos.
+        agregarBotonInvisible(fondo, 25, 365, 303, 38,
+                () -> mostrarNivel("Nivel basico",
+                        "Huella digital"));
+
+        agregarBotonInvisible(fondo, 25, 403, 303, 38,
+                () -> mostrarNivel("Nivel intermedio",
+                        "Huella digital + token NFC"));
+
+        agregarBotonInvisible(fondo, 25, 441, 303, 38,
+                () -> mostrarNivel("Nivel avanzado",
+                        "Huella digital + token NFC + reconocimiento facial"));
+
+        // Cerrar sesion. La accion real la proporciona el integrador.
+        JButton botonCerrarSesion = new JButton("Cerrar sesion");
+        botonCerrarSesion.setBounds(211, 18, 112, 27);
+        botonCerrarSesion.setFont(new Font("SansSerif", Font.BOLD, 10));
+        botonCerrarSesion.setForeground(new Color(45, 52, 65));
+        botonCerrarSesion.setBackground(new Color(245, 246, 248));
+        botonCerrarSesion.setBorderPainted(false);
+        botonCerrarSesion.setFocusPainted(false);
+        botonCerrarSesion.setCursor(
+                new Cursor(Cursor.HAND_CURSOR)
+        );
+        botonCerrarSesion.addActionListener(e -> solicitarCierre());
+        fondo.add(botonCerrarSesion);
+
+        // Navegacion inferior, conservando las posiciones de Origin.
+        agregarBotonInvisible(fondo, 13, 549, 62, 55, abrirInicio);
+        agregarBotonInvisible(fondo, 80, 549, 66, 55, abrirOperaciones);
+        agregarBotonInvisible(fondo, 154, 549, 62, 55, abrirHistorial);
+        agregarBotonInvisible(fondo, 290, 549, 60, 55, abrirPerfil);
+    }
+
+    private void agregarBotonInvisible(
+            JLabel fondo, int x, int y, int ancho, int alto,
+            Runnable accion) {
+
+        JButton boton = new JButton();
+        boton.setBounds(x, y, ancho, alto);
+        boton.setOpaque(false);
+        boton.setContentAreaFilled(false);
+        boton.setBorderPainted(false);
+        boton.setFocusPainted(false);
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        boton.addActionListener(e -> accion.run());
+        fondo.add(boton);
+    }
+
+    private void mostrarResultado(String factor, boolean aprobado) {
+        String mensaje = aprobado
+                ? "La simulacion de " + factor + " fue completada. "
+                  + "No se leyo ningun dispositivo real."
+                : "La simulacion de " + factor + " fue cancelada.";
+
+        JOptionPane.showMessageDialog(
+                this,
+                mensaje,
+                "Resultado de demostracion",
+                aprobado ? JOptionPane.INFORMATION_MESSAGE
+                         : JOptionPane.WARNING_MESSAGE
+        );
+    }
+
+    private void mostrarNivel(String nivel, String factores) {
+        JOptionPane.showMessageDialog(
+                this,
+                nivel + "\\nFactores: " + factores,
+                "Niveles de proteccion de Origin",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private void solicitarCierre() {
+        if (cerrarSesion == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "El cierre de sesion debe conectarse desde "
+                    + "el integrador de VentanaPrincipal.",
+                    "Cierre de sesion",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        int opcion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Deseas cerrar tu sesion de Origin?",
+                "Cerrar sesion",
+                JOptionPane.YES_NO_OPTION
         );
 
-        fondo.add(botonInicio);
-        
-        // BOTÓN OPERACIONES
-        JButton botonOperaciones = new JButton();
-        botonOperaciones.setBounds(80, 549, 66, 55);
-
-        botonOperaciones.setOpaque(false);
-        botonOperaciones.setContentAreaFilled(false);
-        botonOperaciones.setBorderPainted(false);
-        botonOperaciones.setFocusPainted(false);
-
-        botonOperaciones.addActionListener(
-                e -> abrirOperaciones.run()
-        );
-
-        fondo.add(botonOperaciones);
-
-        // BOTÓN HISTORIAL
-        JButton botonHistorial = new JButton();
-        botonHistorial.setBounds(154, 549, 62, 55);
-
-        botonHistorial.setOpaque(false);
-        botonHistorial.setContentAreaFilled(false);
-        botonHistorial.setBorderPainted(false);
-        botonHistorial.setFocusPainted(false);
-
-        botonHistorial.addActionListener(
-                e -> abrirHistorial.run()
-        );
-
-        fondo.add(botonHistorial);
-        
-        // BOTÓN PERFIL
-        JButton botonPerfil = new JButton();
-
-        botonPerfil.setBounds(290, 549, 60, 55);
-
-        botonPerfil.setOpaque(false);
-        botonPerfil.setContentAreaFilled(false);
-        botonPerfil.setBorderPainted(false);
-        botonPerfil.setFocusPainted(false);
-
-        botonPerfil.addActionListener(
-                e -> abrirPerfil.run()
-        );
-
-        fondo.add(botonPerfil);
-
-
+        if (opcion == JOptionPane.YES_OPTION) {
+            cerrarSesion.run();
+        }
     }
 }
-
