@@ -121,6 +121,7 @@ private void mostrarPerfil() {
     }
 
     setContentPane(new PantallaPerfil(
+            sistema,
             this::mostrarInicio,
             this::mostrarOperaciones,
             this::mostrarHistorial,
