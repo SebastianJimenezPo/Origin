@@ -1,13 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package poo.origin.gui;
-
-/**
- *
- * @author sebas
- */
 
 import javax.swing.*;
 import poo.origin.SistemaOrigin;
@@ -16,6 +7,8 @@ public class VentanaPrincipal extends JFrame {
 
     private final SistemaOrigin sistema;
 
+    // ===== CONSTRUCTOR =====
+
     public VentanaPrincipal() {
 
         sistema = new SistemaOrigin();
@@ -23,7 +16,6 @@ public class VentanaPrincipal extends JFrame {
         setTitle("Origin");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // Mostrar Login al abrir Origin
         setContentPane(new PantallaLogin(
                 sistema,
                 this::mostrarInicio
@@ -34,8 +26,14 @@ public class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    // PANTALLA INICIO
+
+    // ===== PANTALLA INICIO =====
+
     private void mostrarInicio() {
+
+        if (!sistema.haySesionActiva()) {
+            return;
+        }
 
         setContentPane(new PantallaInicio(
                 sistema,
@@ -43,60 +41,54 @@ public class VentanaPrincipal extends JFrame {
                 this::mostrarHistorial,
                 this::mostrarSeguridad,
                 this::mostrarPerfil
-
         ));
 
-        pack();
-        setLocationRelativeTo(null);
-        revalidate();
-        repaint();
+        actualizarVentana();
     }
 
-    // PANTALLA OPERACIONES
+
+    // ===== PANTALLA OPERACIONES =====
+
     private void mostrarOperaciones() {
 
-    if (!sistema.haySesionActiva()) {
-        return;
+        if (!sistema.haySesionActiva()) {
+            return;
+        }
+
+        setContentPane(new PantallaOperaciones(
+                sistema,
+                this::mostrarInicio,
+                this::mostrarHistorial,
+                this::mostrarSeguridad,
+                this::mostrarPerfil
+        ));
+
+        actualizarVentana();
     }
 
-    setContentPane(new PantallaOperaciones(
-            sistema,
-            this::mostrarInicio,
-            this::mostrarHistorial,
-            this::mostrarSeguridad,
-            this::mostrarPerfil
-    ));
 
-    pack();
-    setLocationRelativeTo(null);
-    revalidate();
-    repaint();
-}
+    // ===== PANTALLA HISTORIAL =====
 
-    // PANTALLA HISTORIAL
     private void mostrarHistorial() {
 
-    if (!sistema.haySesionActiva()) {
-        return;
+        if (!sistema.haySesionActiva()) {
+            return;
+        }
+
+        setContentPane(new PantallaHistorial(
+                sistema,
+                this::mostrarInicio,
+                this::mostrarOperaciones,
+                this::mostrarSeguridad,
+                this::mostrarPerfil
+        ));
+
+        actualizarVentana();
     }
 
-    setContentPane(new PantallaHistorial(
-            sistema,
-            this::mostrarInicio,
-            this::mostrarOperaciones,
-            this::mostrarSeguridad,
-            this::mostrarPerfil
-    ));
 
-    pack();
-    setLocationRelativeTo(null);
-    revalidate();
-    repaint();
-}
-    
-// PANTALLA SEGURIDAD
+    // ===== PANTALLA SEGURIDAD =====
 
-    // PANTALLA SEGURIDAD
     private void mostrarSeguridad() {
 
         if (!sistema.haySesionActiva()) {
@@ -107,40 +99,62 @@ public class VentanaPrincipal extends JFrame {
                 this::mostrarInicio,
                 this::mostrarOperaciones,
                 this::mostrarHistorial,
-                this::mostrarPerfil
+                this::mostrarPerfil,
+                this::cerrarSesion
         ));
+
+        actualizarVentana();
+    }
+
+
+    // ===== PANTALLA PERFIL =====
+
+    private void mostrarPerfil() {
+
+        if (!sistema.haySesionActiva()) {
+            return;
+        }
+
+        setContentPane(new PantallaPerfil(
+                sistema,
+                this::mostrarInicio,
+                this::mostrarOperaciones,
+                this::mostrarHistorial,
+                this::mostrarSeguridad
+        ));
+
+        actualizarVentana();
+    }
+
+
+    // ===== CERRAR SESIÓN =====
+
+    private void cerrarSesion() {
+
+        sistema.cerrarSesion();
+
+        setContentPane(new PantallaLogin(
+                sistema,
+                this::mostrarInicio
+        ));
+
+        actualizarVentana();
+    }
+
+
+    // ===== ACTUALIZAR VENTANA =====
+
+    private void actualizarVentana() {
 
         pack();
         setLocationRelativeTo(null);
         revalidate();
         repaint();
     }
-    
-// PANTALLA PERFIL
-private void mostrarPerfil() {
-
-    if (!sistema.haySesionActiva()) {
-        return;
-    }
-
-    setContentPane(new PantallaPerfil(
-            sistema,
-            this::mostrarInicio,
-            this::mostrarOperaciones,
-            this::mostrarHistorial,
-            this::mostrarSeguridad
-    ));
-
-    pack();
-    setLocationRelativeTo(null);
-    revalidate();
-    repaint();
-}
 
 
+    // ===== EJECUTAR ORIGIN =====
 
-
-    // EJECUTAR ORIGIN
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
@@ -148,7 +162,3 @@ private void mostrarPerfil() {
         });
     }
 }
-
-
-
-
