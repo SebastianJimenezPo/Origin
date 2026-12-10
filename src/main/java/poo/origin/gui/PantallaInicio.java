@@ -552,7 +552,7 @@ public class PantallaInicio extends JPanel {
                 new BoxLayout(contenido, BoxLayout.Y_AXIS)
         );
 
-        contenido.setBackground(Color.WHITE);
+        contenido.setOpaque(false);
 
         List<CuentaBancaria> cuentas =
                 sistema.consultarCuentas();
@@ -583,8 +583,8 @@ public class PantallaInicio extends JPanel {
         desplazamiento.setBounds(25, 85, 280, 225);
         desplazamiento.setBorder(null);
 
-        desplazamiento.getViewport()
-                .setBackground(Color.WHITE);
+        desplazamiento.setOpaque(false);
+        desplazamiento.getViewport().setOpaque(false);
 
         desplazamiento.setHorizontalScrollBarPolicy(
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
@@ -608,7 +608,7 @@ public class PantallaInicio extends JPanel {
                 new BorderLayout(5, 4)
         );
 
-        fila.setBackground(Color.WHITE);
+        fila.setOpaque(false);
         fila.setMaximumSize(new Dimension(280, 73));
         fila.setPreferredSize(new Dimension(280, 73));
 
