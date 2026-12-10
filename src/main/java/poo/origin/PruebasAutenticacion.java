@@ -84,11 +84,35 @@ public class PruebasAutenticacion {
                 factores(huella, tipoIncorrecto, null, null, null, null));
         comprobar("S2: rechaza tipo de credencial incorrecto", !tipoMal.isAutorizada());
 
-        Transaccion trx = new Transaccion("TEST-01", "TRANSFERENCIA", 80000,
-                ana, null, null, gestor, factores(huella, ch, null, null, null, null));
-        comprobar("S5: Transaccion recibe resultado y rechaza", !trx.ejecutar()
+                // S5: Integracion de Transaccion con autenticacion multifactor.
+
+        CuentaAhorros origen =
+                new CuentaAhorros("CTA-ANA", "Ana", 200000);
+
+        CuentaAhorros destino =
+                new CuentaAhorros("CTA-OTRO", "Otro", 200000);
+
+        ana.consultarBilletera().agregarCuenta(origen);
+        otro.consultarBilletera().agregarCuenta(destino);
+
+        // Saldo suficiente para realizar la transferencia.
+
+        origen.depositar(100000);
+
+        // Presentar solamente huella para una operacion
+        // que requiere huella y token NFC.
+
+        Transaccion trx = new Transaccion(
+                "TEST-01", "TRANSFERENCIA", 80000,
+                ana, origen, destino, gestor,
+                factores(huella, ch, null, null, null, null));
+
+        comprobar("S5: Transaccion recibe resultado y rechaza",
+                !trx.ejecutar()
                 && trx.getResultadoAutenticacion() != null
-                && !trx.getResultadoAutenticacion().isAutorizada());
+                && !trx.getResultadoAutenticacion().isAutorizada()
+                && origen.consultarSaldo() == 100000
+                && destino.consultarSaldo() == 0);
 
         System.out.println("RESULTADO S1-S6: " + correctas + "/" + total);
         if (correctas != total) throw new AssertionError("Fallaron pruebas de autenticacion.");
