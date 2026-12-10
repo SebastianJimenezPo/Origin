@@ -109,7 +109,7 @@ public class PruebasSeguridadIntegrada {
 
         comprobar("4. Iniciar sesion correctamente",
                 sistema.iniciarSesion(
-                        "carlos@origin.com", "Origin123"
+                        "carlos@origin.com", "Origin#2026"
                 ));
 
 
@@ -298,7 +298,7 @@ public class PruebasSeguridadIntegrada {
 
         comprobar("19. Acceso del segundo usuario",
                 sistema.iniciarSesion(
-                        "laura@origin.com", "Laura2026"
+                        "laura@origin.com", "Laura#2026"
                 ));
 
 

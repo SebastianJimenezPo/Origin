@@ -52,7 +52,7 @@ public class PruebasSistemaOrigin {
 
         comprobar("Login correcto",
                 sistema.iniciarSesion(
-                        "carlos@origin.com", "Origin123"
+                        "carlos@origin.com", "Origin#2026"
                 ));
 
         List<CuentaBancaria> cuentas =
@@ -156,7 +156,7 @@ public class PruebasSistemaOrigin {
 
         comprobar("Login de segundo usuario",
                 sistema.iniciarSesion(
-                        "laura@origin.com", "Laura2026"
+                        "laura@origin.com", "Laura#2026"
                 ));
 
         comprobar("Laura solo ve su propia cuenta",
@@ -179,7 +179,7 @@ public class PruebasSistemaOrigin {
         sistema.cerrarSesion();
 
         sistema.iniciarSesion(
-                "carlos@origin.com", "Origin123"
+                "carlos@origin.com", "Origin#2026"
         );
 
         comprobar("Carlos conserva su historial y saldo",

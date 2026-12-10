@@ -57,6 +57,24 @@ public class PruebasLogin {
                         "123"
                 ));
 
+        verificar("Rechazar contrasena de siete caracteres",
+                !login.registrarAcceso(
+                        new Usuario(
+                                "USR-004", "Eva", "eva@origin.com",
+                                new Billetera("B-004")
+                        ),
+                        "1234567"
+                ));
+
+        verificar("Aceptar contrasena de ocho caracteres",
+                login.registrarAcceso(
+                        new Usuario(
+                                "USR-005", "Mario", "mario@origin.com",
+                                new Billetera("B-005")
+                        ),
+                        "12345678"
+                ));
+
         Usuario accesoCarlos = login.iniciarSesion(
                 "CARLOS@ORIGIN.COM", "Origin123"
         );

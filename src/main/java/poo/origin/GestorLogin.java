@@ -133,8 +133,8 @@ public class GestorLogin {
 
     private boolean contrasenaValida(String contrasena) {
         return contrasena != null
-                
-                && !contrasena.isBlank();
+                && !contrasena.isBlank()
+                && contrasena.length() >= 8;
     }
 
     private String normalizarCorreo(String correo) {
