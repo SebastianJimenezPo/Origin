@@ -55,41 +55,44 @@ public class VentanaPrincipal extends JFrame {
     // PANTALLA OPERACIONES
     private void mostrarOperaciones() {
 
-        if (!sistema.haySesionActiva()) {
-            return;
-        }
-        setContentPane(new PantallaOperaciones(
-                this::mostrarInicio,
-                this::mostrarHistorial,
-                this::mostrarSeguridad,
-                this::mostrarPerfil
-        ));
-
-        pack();
-        setLocationRelativeTo(null);
-        revalidate();
-        repaint();
+    if (!sistema.haySesionActiva()) {
+        return;
     }
+
+    setContentPane(new PantallaOperaciones(
+            sistema,
+            this::mostrarInicio,
+            this::mostrarHistorial,
+            this::mostrarSeguridad,
+            this::mostrarPerfil
+    ));
+
+    pack();
+    setLocationRelativeTo(null);
+    revalidate();
+    repaint();
+}
 
     // PANTALLA HISTORIAL
     private void mostrarHistorial() {
 
-        if (!sistema.haySesionActiva()) {
-            return;
-        }
-
-        setContentPane(new PantallaHistorial(
-                this::mostrarInicio,
-                this::mostrarOperaciones,
-                this::mostrarSeguridad,
-                this::mostrarPerfil
-        ));
-
-        pack();
-        setLocationRelativeTo(null);
-        revalidate();
-        repaint();
+    if (!sistema.haySesionActiva()) {
+        return;
     }
+
+    setContentPane(new PantallaHistorial(
+            sistema,
+            this::mostrarInicio,
+            this::mostrarOperaciones,
+            this::mostrarSeguridad,
+            this::mostrarPerfil
+    ));
+
+    pack();
+    setLocationRelativeTo(null);
+    revalidate();
+    repaint();
+}
     
 // PANTALLA SEGURIDAD
 
