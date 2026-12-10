@@ -1,5 +1,6 @@
 package poo.origin.gui;
 
+import javax.swing.BorderFactory;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -60,15 +61,15 @@ public class PantallaSeguridad extends JPanel {
         add(fondo, BorderLayout.CENTER);
 
         // Metodos de verificacion: zonas transparentes sobre las filas.
-        agregarBotonInvisible(fondo, 25, 207, 303, 38,
+        agregarBotonInvisible(fondo, 25, 245, 303, 38,
                 () -> mostrarResultado("HUELLA",
                         DialogoHuella.mostrar(this)));
 
-        agregarBotonInvisible(fondo, 25, 246, 303, 38,
+        agregarBotonInvisible(fondo, 25, 285, 303, 38,
                 () -> mostrarResultado("NFC",
                         DialogoNFC.mostrar(this)));
 
-        agregarBotonInvisible(fondo, 25, 285, 303, 38,
+        agregarBotonInvisible(fondo, 25, 325, 303, 38,
                 () -> mostrarResultado("FACIAL",
                         DialogoReconocimientoFacial.mostrar(this)));
 
@@ -85,18 +86,32 @@ public class PantallaSeguridad extends JPanel {
                 () -> mostrarNivel("Nivel avanzado",
                         "Huella digital + token NFC + reconocimiento facial"));
 
-        // Cerrar sesion. La accion real la proporciona el integrador.
-        JButton botonCerrarSesion = new JButton("Cerrar sesion");
-        botonCerrarSesion.setBounds(211, 18, 112, 27);
+        // Boton cerrar sesion, separado de la imagen de perfil.
+        JButton botonCerrarSesion = new JButton("Cerrar sesión");
+
+        botonCerrarSesion.setBounds(165, 18, 112, 27);
+
         botonCerrarSesion.setFont(new Font("SansSerif", Font.BOLD, 10));
-        botonCerrarSesion.setForeground(new Color(45, 52, 65));
-        botonCerrarSesion.setBackground(new Color(245, 246, 248));
-        botonCerrarSesion.setBorderPainted(false);
+        botonCerrarSesion.setForeground(new Color(55, 65, 81));
+        botonCerrarSesion.setBackground(new Color(245, 247, 250));
+
+        botonCerrarSesion.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                new Color(218, 224, 233), 1, true),
+                        BorderFactory.createEmptyBorder(3, 8, 3, 8)
+                )
+        );
+
+        botonCerrarSesion.setOpaque(true);
+        botonCerrarSesion.setContentAreaFilled(true);
         botonCerrarSesion.setFocusPainted(false);
         botonCerrarSesion.setCursor(
                 new Cursor(Cursor.HAND_CURSOR)
         );
+
         botonCerrarSesion.addActionListener(e -> solicitarCierre());
+
         fondo.add(botonCerrarSesion);
 
         // Navegacion inferior, conservando las posiciones de Origin.
